@@ -2,6 +2,7 @@ package com.example.OpenMind.Controller;
 
 import com.example.OpenMind.Entity.Ejemplar;
 import com.example.OpenMind.Service.EjemplarService;
+import com.example.OpenMind.dto.EjemplarDTO;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,23 +18,23 @@ public class EjemplarController {
     }
 
     @PostMapping
-    public Ejemplar crearEjemplar(@Valid @RequestBody Ejemplar ejemplar) {
+    public EjemplarDTO crearEjemplar(@Valid @RequestBody EjemplarDTO ejemplar) {
         return ejemplarService.crearEjemplar(ejemplar);
     }
 
     @GetMapping
-    public List<Ejemplar> listarEjemplares() {
+    public List<EjemplarDTO> listarEjemplares() {
         return ejemplarService.listarEjemplares();
     }
 
     @GetMapping("/{id}")
-    public Ejemplar obtenerEjemplar(@PathVariable Long id) {
+    public EjemplarDTO obtenerEjemplar(@PathVariable Long id) {
         return ejemplarService.obtenerEjemplarPorId(id);
     }
 
     @PutMapping("/{id}")
-    public Ejemplar actualizarEjemplar(@PathVariable Long id,
-                                       @Valid @RequestBody Ejemplar ejemplar) {
+    public EjemplarDTO actualizarEjemplar(@PathVariable Long id,
+                                       @Valid @RequestBody EjemplarDTO ejemplar) {
         return ejemplarService.actualizarEjemplar(id, ejemplar);
     }
 

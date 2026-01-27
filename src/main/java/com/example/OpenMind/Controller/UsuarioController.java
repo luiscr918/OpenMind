@@ -2,6 +2,7 @@ package com.example.OpenMind.Controller;
 
 import com.example.OpenMind.Entity.Usuario;
 import com.example.OpenMind.Service.UsuarioService;
+import com.example.OpenMind.dto.UsuarioDTO;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,23 +19,23 @@ public class UsuarioController {
     }
 
     @PostMapping
-    public Usuario crearUsuario(@Valid @RequestBody Usuario usuario) {
+    public UsuarioDTO crearUsuario(@Valid @RequestBody UsuarioDTO usuario) {
         return usuarioService.crearUsuario(usuario);
     }
 
     @GetMapping
-    public List<Usuario> listarUsuarios() {
+    public List<UsuarioDTO> listarUsuarios() {
         return usuarioService.listarUsuarios();
     }
 
     @GetMapping("/{id}")
-    public Usuario obtenerUsuario(@PathVariable Long id) {
+    public UsuarioDTO obtenerUsuario(@PathVariable Long id) {
         return usuarioService.obtenerUsuarioPorId(id);
     }
 
     @PutMapping("/{id}")
-    public Usuario actualizarUsuario(@PathVariable Long id,
-                                     @Valid @RequestBody Usuario usuario) {
+    public UsuarioDTO actualizarUsuario(@PathVariable Long id,
+                                     @Valid @RequestBody UsuarioDTO usuario) {
         return usuarioService.actualizarUsuario(id, usuario);
     }
 

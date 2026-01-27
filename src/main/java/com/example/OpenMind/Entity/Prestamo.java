@@ -24,7 +24,7 @@ public class Prestamo {
     @NotNull
     private LocalDate fechaSalida;
 
-    @NotNull
+
     private LocalDate fechaDevolucion;
 
     @NotNull
@@ -40,52 +40,4 @@ public class Prestamo {
     @ManyToOne
     @JoinColumn(name ="libro_id")
     private Libro libro;
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public LocalDate getFechaSalida() {
-        return fechaSalida;
-    }
-
-    public void setFechaSalida(LocalDate fechaSalida) {
-        this.fechaSalida = fechaSalida;
-    }
-
-    public LocalDate getFechaDevolucion() {
-        return fechaDevolucion;
-    }
-
-    public void setFechaDevolucion(LocalDate fechaDevolucion) {
-        this.fechaDevolucion = fechaDevolucion;
-    }
-
-    public EstadoPrestamo getEstadoPrestamo() {
-        return estadoPrestamo;
-    }
-
-    public void setEstadoPrestamo(EstadoPrestamo estadoPrestamo) {
-        this.estadoPrestamo = estadoPrestamo;
-    }
-
-    public Usuario getUsuario() {
-        return usuario;
-    }
-
-    public void setUsuario(Usuario usuario) {
-        this.usuario = usuario;
-    }
-
-    public Libro getLibro() {
-        return libro;
-    }
-
-    public void setLibro(Libro libro) {
-        this.libro = libro;
-    }
 }

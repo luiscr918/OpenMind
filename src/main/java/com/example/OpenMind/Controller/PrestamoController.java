@@ -2,6 +2,7 @@ package com.example.OpenMind.Controller;
 
 import com.example.OpenMind.Entity.Prestamo;
 import com.example.OpenMind.Service.PrestamoService;
+import com.example.OpenMind.dto.PrestamoDTO;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,22 +19,22 @@ public class PrestamoController {
     }
 
     @PostMapping
-    public Prestamo crearPrestamo(@Valid @RequestBody Prestamo prestamo) {
+    public PrestamoDTO crearPrestamo(@Valid @RequestBody PrestamoDTO prestamo) {
         return prestamoService.crearPrestamo(prestamo);
     }
 
     @GetMapping
-    public List<Prestamo> listarPrestamos() {
+    public List<PrestamoDTO> listarPrestamos() {
         return prestamoService.listarPrestamos();
     }
 
     @GetMapping("/{id}")
-    public Prestamo obtenerPrestamo(@PathVariable Long id) {
+    public PrestamoDTO obtenerPrestamo(@PathVariable Long id) {
         return prestamoService.obtenerPrestamoPorId(id);
     }
 
     @PutMapping("/{id}/devolver")
-    public Prestamo devolverPrestamo(@PathVariable Long id) {
+    public PrestamoDTO devolverPrestamo(@PathVariable Long id) {
         return prestamoService.devolverPrestamo(id);
     }
 

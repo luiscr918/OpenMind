@@ -2,52 +2,66 @@ package com.example.OpenMind.Service;
 
 import com.example.OpenMind.Entity.Libro;
 import com.example.OpenMind.Repository.LibroRepository;
+
+import com.example.OpenMind.dto.LibroDTO;
+import com.example.OpenMind.mapper.LibroMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class LibroService {
 
-    private final LibroRepository libroRepository;
+    @Autowired
+    private LibroRepository libroRepository;
 
-    public LibroService(LibroRepository libroRepository) {
-        this.libroRepository = libroRepository;
+    @Autowired
+    private LibroMapper libroMapper;
+
+    @Transactional(readOnly = true)
+    public List<LibroDTO> listarLibros() {
+        return libroRepository.findAll().stream()
+                .map(libroMapper::toDTO)
+                .collect(Collectors.toList());
     }
 
-    // Crear libro
-    public Libro crearLibro(Libro libro) {
+    @Transactional(readOnly = true)
+    public LibroDTO obtenerLibroPorId(Long id) {
+        Libro libro = libroRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Libro no encontrado"));
+        return libroMapper.toDTO(libro);
+    }
+
+    @Transactional
+    public LibroDTO crearLibro(LibroDTO libroDTO) {
+        Libro libro = libroMapper.toEntity(libroDTO);
+        // Inicialización obligatoria
         libro.setDescargasTotales(0);
         libro.setVistasTotales(0);
-        return libroRepository.save(libro);
+        return libroMapper.toDTO(libroRepository.save(libro));
     }
 
-    // Listar todos
-    public List<Libro> listarLibros() {
-        return libroRepository.findAll();
-    }
-
-    // Buscar por ID
-    public Libro obtenerLibroPorId(Long id) {
-        return libroRepository.findById(id)
+    @Transactional
+    public LibroDTO actualizarLibro(Long id, LibroDTO libroDTO) {
+        // 1. Buscamos el libro real con sus estadísticas actuales
+        Libro existente = libroRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Libro no encontrado"));
+
+        // 2. MapStruct copia solo los campos presentes en el DTO
+        // Las estadísticas y listas se mantienen intactas gracias al ignore del mapper
+        libroMapper.actualizarDesdeDto(libroDTO, existente);
+
+        return libroMapper.toDTO(libroRepository.save(existente));
     }
 
-    // Actualizar
-    public Libro actualizarLibro(Long id, Libro libro) {
-        Libro existente = obtenerLibroPorId(id);
-
-        existente.setTitulo(libro.getTitulo());
-        existente.setDescripcion(libro.getDescripcion());
-        existente.setPaginas(libro.getPaginas());
-        existente.setPortada(libro.getPortada());
-        existente.setArchivoPdf(libro.getArchivoPdf());
-
-        return libroRepository.save(existente);
-    }
-
-    // Eliminar
+    @Transactional
     public void eliminarLibro(Long id) {
+        if (!libroRepository.existsById(id)) {
+            throw new RuntimeException("Libro no encontrado");
+        }
         libroRepository.deleteById(id);
     }
 }

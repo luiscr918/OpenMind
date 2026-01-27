@@ -1,50 +1,86 @@
 package com.example.OpenMind.Service;
 
+
+import com.example.OpenMind.Entity.Libro;
 import com.example.OpenMind.Entity.Prestamo;
+import com.example.OpenMind.Entity.Usuario;
 import com.example.OpenMind.Enums.EstadoPrestamo;
+import com.example.OpenMind.Repository.LibroRepository;
 import com.example.OpenMind.Repository.PrestamoRepository;
+import com.example.OpenMind.Repository.UsuarioRepository;
+import com.example.OpenMind.dto.PrestamoDTO;
+import com.example.OpenMind.mapper.PrestamoMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class PrestamoService {
 
-    private final PrestamoRepository prestamoRepository;
+    @Autowired private PrestamoRepository prestamoRepository;
+    @Autowired private UsuarioRepository usuarioRepository;
+    @Autowired private LibroRepository libroRepository;
+    @Autowired private PrestamoMapper prestamoMapper;
 
-    public PrestamoService(PrestamoRepository prestamoRepository) {
-        this.prestamoRepository = prestamoRepository;
+    @Transactional(readOnly = true)
+    public List<PrestamoDTO> listarPrestamos() {
+        return prestamoRepository.findAll().stream()
+                .map(prestamoMapper::toDTO)
+                .collect(Collectors.toList());
     }
 
-    // Crear préstamo
-    public Prestamo crearPrestamo(Prestamo prestamo) {
+    @Transactional
+    public PrestamoDTO crearPrestamo(PrestamoDTO prestamoDTO) {
+        // 1. Convertir DTO a Entidad
+        Prestamo prestamo = prestamoMapper.toEntity(prestamoDTO);
+
+        // 2. Validar y cargar Usuario
+        Usuario usuario = usuarioRepository.findById(prestamoDTO.getUsuarioId())
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        // 3. Validar y cargar Libro
+        Libro libro = libroRepository.findById(prestamoDTO.getLibroId())
+                .orElseThrow(() -> new RuntimeException("Libro no encontrado"));
+
+        // 4. Configurar lógica automática
+        prestamo.setUsuario(usuario);
+        prestamo.setLibro(libro);
         prestamo.setFechaSalida(LocalDate.now());
         prestamo.setEstadoPrestamo(EstadoPrestamo.ACTIVO);
-        return prestamoRepository.save(prestamo);
+
+        return prestamoMapper.toDTO(prestamoRepository.save(prestamo));
     }
 
-    // Listar todos
-    public List<Prestamo> listarPrestamos() {
-        return prestamoRepository.findAll();
-    }
-
-    // Buscar por id
-    public Prestamo obtenerPrestamoPorId(Long id) {
-        return prestamoRepository.findById(id)
+    @Transactional(readOnly = true)
+    public PrestamoDTO obtenerPrestamoPorId(Long id) {
+        Prestamo prestamo = prestamoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Préstamo no encontrado"));
+        return prestamoMapper.toDTO(prestamo);
     }
 
-    // Devolucion
-    public Prestamo devolverPrestamo(Long id) {
-        Prestamo prestamo = obtenerPrestamoPorId(id);
+    @Transactional
+    public PrestamoDTO devolverPrestamo(Long id) {
+        // Buscamos la entidad existente
+        Prestamo prestamo = prestamoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Préstamo no encontrado"));
+
+        // Lógica de devolución
         prestamo.setEstadoPrestamo(EstadoPrestamo.DEVUELTO);
         prestamo.setFechaDevolucion(LocalDate.now());
-        return prestamoRepository.save(prestamo);
+
+        // Al estar en una @Transactional, Hibernate sincroniza el cambio automáticamente al terminar
+        return prestamoMapper.toDTO(prestamoRepository.save(prestamo));
     }
 
-    // Eliminar
+    @Transactional
     public void eliminarPrestamo(Long id) {
+        if (!prestamoRepository.existsById(id)) {
+            throw new RuntimeException("No se puede eliminar: Préstamo no encontrado");
+        }
         prestamoRepository.deleteById(id);
     }
 }
