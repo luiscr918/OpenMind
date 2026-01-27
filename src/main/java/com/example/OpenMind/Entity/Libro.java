@@ -15,6 +15,85 @@ import java.util.List;
 @NoArgsConstructor
 
 public class Libro {
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getTitulo() {
+        return titulo;
+    }
+
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
+
+    public String getPortada() {
+        return portada;
+    }
+
+    public void setPortada(String portada) {
+        this.portada = portada;
+    }
+
+    public Integer getPaginas() {
+        return paginas;
+    }
+
+    public void setPaginas(Integer paginas) {
+        this.paginas = paginas;
+    }
+
+    public String getArchivoPdf() {
+        return archivoPdf;
+    }
+
+    public void setArchivoPdf(String archivoPdf) {
+        this.archivoPdf = archivoPdf;
+    }
+
+    public Integer getDescargasTotales() {
+        return descargasTotales;
+    }
+
+    public void setDescargasTotales(Integer descargasTotales) {
+        this.descargasTotales = descargasTotales;
+    }
+
+    public Integer getVistasTotales() {
+        return vistasTotales;
+    }
+
+    public void setVistasTotales(Integer vistasTotales) {
+        this.vistasTotales = vistasTotales;
+    }
+
+    public List<Prestamo> getPrestamos() {
+        return prestamos;
+    }
+
+    public void setPrestamos(List<Prestamo> prestamos) {
+        this.prestamos = prestamos;
+    }
+
+    public List<Ejemplar> getEjemplares() {
+        return ejemplares;
+    }
+
+    public void setEjemplares(List<Ejemplar> ejemplares) {
+        this.ejemplares = ejemplares;
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
